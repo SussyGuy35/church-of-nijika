@@ -1,0 +1,34 @@
+name: Generate File List
+
+on:
+  push:
+    paths-ignore:
+      - 'file_list.txt'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Generate file list
+        run: |
+          find . -type f -not -path './.git/*' -not -name 'file_list.txt' > file_list.txt
+
+      - name: Commit and Push
+        run: |
+          git config --global user.name "GitHub Action"
+          git config --global user.email "action@github.com"
+
+          git add file_list.txt
+
+          if git diff --staged --quiet; then
+            echo "No changes to file list. Skipping commit."
+          else
+            git commit -m "Auto update file_list.txt"
+            git push
+          fi
